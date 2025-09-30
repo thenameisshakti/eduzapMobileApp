@@ -1,107 +1,111 @@
-const Response = require('../models/response.js')
-const ApiError = require('../utils/ApiError.js')
-const ApiResponse = require('../utils/ApiResponse.js')
-const asyncHandler = require('../utils/AsyncHandler.js')
-const uploadOnCloudinary = require('../utils/cloudinary.js')
+const Response = require("../models/response.js");
+const ApiError = require("../utils/ApiError.js");
+const ApiResponse = require("../utils/ApiResponse.js");
+const asyncHandler = require("../utils/AsyncHandler.js");
+const uploadOnCloudinary = require("../utils/cloudinary.js");
+const { io } = require("../../index.js");
+const create = asyncHandler(async (req, res) => {
+  console.log(req.body);
+  const { name, phone, title } = req.body;
+  if ([name, phone, title].some((field) => field.trim() === "")) {
+    throw new ApiError(400, "all the field are required");
+  }
 
-const create = asyncHandler(async(req,res) => {
-        console.log(req.body)
-        const {name, phone , title} = req.body
-        if([ name, phone, title].some((field) => field.trim() === "")){
-            throw new ApiError(400, "all the field are required")
+  const existUser = await Response.findOne({
+    name: { $regex: `^${name}$`, $options: "i" },
+    phone: phone,
+  });
 
-        }
+  if (existUser) {
+    throw new ApiError("you are already exist in the data base");
+  }
+  console.log(req.files);
+  const imageLocalPath = req.files?.image?.[0]?.path;
+  if (!imageLocalPath) {
+    console.log("you are moving with images");
+  }
 
-        const existUser = await Response.findOne({
-                name: {$regex: `^${name}$`, $options: "i" }, 
-                phone:phone
-        })
+  const image = await uploadOnCloudinary(imageLocalPath);
 
-        if(existUser) {
-            throw new ApiError("you are already exist in the data base")
-        }
-        console.log(req.files)
-        const imageLocalPath = req.files?.image?.[0]?.path
-        if(!imageLocalPath){
-            console.log("you are moving with images")
-        }
+  if (!image) {
+    console.log("image is not uploaded on the cloudinary");
+  }
 
-        const image = await uploadOnCloudinary(imageLocalPath)
+  const response = await Response.create({
+    name,
+    phone,
+    title,
+    image: image?.url || "",
+  });
+  const io = req.app.get("io");
+  io.emit("cardAdded", response);
 
-        if(!image) {
-            console.log("image is not uploaded on the cloudinary")
-
-        }
-
-        const response = await Response.create({
-            name,
-            phone,
-            title,
-            image: image?.url || ""
-        })
-
-        return res
-        .status(200)
-        .json(new ApiResponse (200, response, "response created successfully"))
-
-})
-
-const fetchAll = asyncHandler (async (req,res) => {
-    const allResponse = await Response.find()
-    
-    if(!allResponse) {
-        throw new ApiError(400, "unable to fetch all the response")
-    }
-
-    return res
+  return res
     .status(200)
-    .json(new ApiResponse(200, allResponse, "here is the result"))
-})
+    .json(new ApiResponse(200, response, "response created successfully"));
+});
 
-const sortedByTitle = asyncHandler(async (req,res) => {
-    const result = await  Response.find().sort("title")
-    console.log(result)
-    
-    return res
+const fetchAll = asyncHandler(async (req, res) => {
+  const allResponse = await Response.find();
+
+  if (!allResponse) {
+    throw new ApiError(400, "unable to fetch all the response");
+  }
+
+  return res
     .status(200)
-    .json(new ApiResponse(200, result, "here is the sorted response "))
+    .json(new ApiResponse(200, allResponse, "here is the result"));
+});
 
-})
+const sortedByTitle = asyncHandler(async (req, res) => {
+  const result = await Response.find().sort("title");
+  console.log(result);
 
-const searchByText = asyncHandler(async (req,res) => {
-    const search = req.params.query
-    console.log(search)
-
-    const keyWord = search.match(/\w+/g) || []
-    console.log(keyWord)
-
-    const result = await Response.find({
-        title: {$regex: keyWord.join('|'), $options: "i"}
-    }).select("title")
-
-    // console.log(result)
-
-    return res
+  return res
     .status(200)
-    .json(new ApiResponse(200, result , "the result is here"))
-})
+    .json(new ApiResponse(200, result, "here is the sorted response "));
+});
 
-const deleteRequest = asyncHandler(async (req,res) => {
-    const reqId = req.params.id
+const searchByText = asyncHandler(async (req, res) => {
+  const search = req.params.query;
+  console.log(search);
 
-    const selected = await Response.findByIdAndDelete(reqId)
+  const keyWord = search.match(/\w+/g) || [];
+  console.log(keyWord);
 
-    console.log(selected)
+  const result = await Response.find({
+    title: { $regex: keyWord.join("|"), $options: "i" },
+  }).select("title");
 
-    return res
+  // console.log(result)
+
+  return res
     .status(200)
-    .json(new ApiResponse(200, selected, "successfully deleted"))
-})
+    .json(new ApiResponse(200, result, "the result is here"));
+});
+
+const deleteRequest = asyncHandler(async (req, res) => {
+  const reqId = req.params.id;
+
+  const selected = await Response.findByIdAndDelete(reqId);
+
+  console.log(selected);
+
+  console.log("here");
+  const io = req.app.get("io");
+  io.emit("cardDeleted", selected);
+
+  console.log("here");
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, selected, "successfully deleted"));
+});
 
 module.exports = {
-    create, 
-    fetchAll,
-    sortedByTitle,
-    searchByText,
-    deleteRequest
-}
+  create,
+  fetchAll,
+  sortedByTitle,
+  searchByText,
+  deleteRequest,
+};
