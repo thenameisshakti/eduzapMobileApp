@@ -1,16 +1,15 @@
-import React, { useEffect } from 'react'
-import Cards from './components/Cards'
-import Upper from './components/Upper'
-
-
+import Home from "./pages/Home.jsx";
+import Create from "./pages/Create.jsx";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 function Appp() {
-
   return (
-    <>
-   <Upper />
-    <Cards />
-    </>
-  )
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/create" element={<Create />} />
+      </Routes>
+    </BrowserRouter>
+  );
 }
 
-export default Appp
+export default Appp;
