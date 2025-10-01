@@ -24,6 +24,7 @@ function Cards() {
     fetchData();
 
     socket.on("cardAdded", (newCard) => {
+<<<<<<< HEAD
       console.log("Socket says card added:", newCard);
       setData((prev) => {
         const exists = prev.some((item) => item._id === newCard._id);
@@ -36,6 +37,19 @@ function Cards() {
       console.log("Soket says card is deleted", deleted);
       setData((prev) => prev.filter((item) => item._id !== deleted));
     });
+=======
+    console.log("Socket says card added:", newCard);
+    setData((prev) => [newCard, ...prev]); 
+  });
+
+    socket.on("cardDeleted", (deletedId) => {
+      setData((prev) => prev.filter((item) => item._id !== deletedId));
+    });
+
+    return () => {
+      socket.off("cardDeleted");
+    };
+>>>>>>> 5b43ff8e1f3546aa054cdbb8884a6136d0f944be
   }, []);
 
   const handleDelete = async () => {

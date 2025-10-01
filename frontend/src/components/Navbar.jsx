@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
+<<<<<<< HEAD
 import { PlusCircle, Home, LogIn, UserPlus, LogOut } from "lucide-react"; 
 import { useEffect, useState } from "react";
 
@@ -21,11 +22,21 @@ function Navbar() {
     setUser(null);
     navigate("/login");
   };
+=======
+import { PlusCircle, Home } from "lucide-react";
+
+function Navbar() {
+  const navigate = useNavigate();
+>>>>>>> 5b43ff8e1f3546aa054cdbb8884a6136d0f944be
 
   return (
     <div className="sticky top-0 z-50 w-full shadow-md">
       <div className="bg-gradient-to-r from-blue-900 via-blue-700 to-blue-600 px-6 py-4 flex justify-between items-center">
+<<<<<<< HEAD
         {/* Logo */}
+=======
+        {/* Left: Logo / Welcome */}
+>>>>>>> 5b43ff8e1f3546aa054cdbb8884a6136d0f944be
         <div
           onClick={() => navigate("/")}
           className="text-white text-2xl font-bold cursor-pointer flex items-center gap-2"
@@ -34,6 +45,7 @@ function Navbar() {
           <span>Welcome</span>
         </div>
 
+<<<<<<< HEAD
         {/* Right side buttons */}
         <div className="flex items-center gap-4">
           {user ? (
@@ -85,6 +97,19 @@ function Navbar() {
               </motion.button>
             </>
           )}
+=======
+        {/* Right: Buttons */}
+        <div className="flex items-center gap-4">
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={() => navigate("/create")}
+            className="flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white font-semibold px-4 py-2 rounded-lg shadow"
+          >
+            <PlusCircle size={18} />
+            Create
+          </motion.button>
+>>>>>>> 5b43ff8e1f3546aa054cdbb8884a6136d0f944be
         </div>
       </div>
     </div>

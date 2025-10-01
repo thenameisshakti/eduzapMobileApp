@@ -4,4 +4,8 @@ const asyncHandler = (responseHandler) => {
     }
 }
 
+<<<<<<< HEAD
 module.exports = asyncHandler
+=======
+module.exports =asyncHandler
+>>>>>>> 5b43ff8e1f3546aa054cdbb8884a6136d0f944be

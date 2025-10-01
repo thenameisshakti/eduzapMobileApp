@@ -4,7 +4,10 @@ const ApiResponse = require("../utils/ApiResponse.js");
 const asyncHandler = require("../utils/AsyncHandler.js");
 const uploadOnCloudinary = require("../utils/cloudinary.js");
 const { io } = require("../../index.js");
+<<<<<<< HEAD
 
+=======
+>>>>>>> 5b43ff8e1f3546aa054cdbb8884a6136d0f944be
 const create = asyncHandler(async (req, res) => {
   console.log(req.body);
   const { name, phone, title } = req.body;
@@ -38,7 +41,10 @@ const create = asyncHandler(async (req, res) => {
     title,
     image: image?.url || "",
   });
+<<<<<<< HEAD
 
+=======
+>>>>>>> 5b43ff8e1f3546aa054cdbb8884a6136d0f944be
   const io = req.app.get("io");
   io.emit("cardAdded", response);
 
@@ -93,6 +99,7 @@ const deleteRequest = asyncHandler(async (req, res) => {
 
   console.log(selected);
 
+<<<<<<< HEAD
   const io = req.app.get("io");
 
   try {
@@ -100,6 +107,13 @@ const deleteRequest = asyncHandler(async (req, res) => {
   } catch (error) {
     console.log("Error emitting socket event:", error);
   }
+=======
+  console.log("here");
+  const io = req.app.get("io");
+  io.emit("cardDeleted", selected);
+
+  console.log("here");
+>>>>>>> 5b43ff8e1f3546aa054cdbb8884a6136d0f944be
 
   return res
     .status(200)
