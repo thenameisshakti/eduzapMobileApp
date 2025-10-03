@@ -1,14 +1,15 @@
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
-import { LogIn, Home } from "lucide-react";
+import { AuthContext } from "../context/AuthContext"; // ✅ import context
 
 function Login() {
   const [form, setForm] = useState({ username: "", password: "" });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+
+  const { dispatch } = useContext(AuthContext); // ✅ get dispatch from context
 
   // handle input
   const handleChange = (e) => {
@@ -38,13 +39,13 @@ function Login() {
     try {
       // 🔹 API call to your backend login
       const { data } = await axios.post(
-        "/api/v1/users/login", // ✅ adjust if your backend uses different route
+        "/api/v1/users/login", // ✅ adjust if backend route differs
         form,
-        { withCredentials: true } // include cookies (access + refresh tokens)
+        { withCredentials: true }
       );
 
-      // Save logged-in user (without password) in localStorage
-      localStorage.setItem("user", JSON.stringify(data.data));
+      // ✅ Save user in Context (reducer handles saving to localStorage)
+      dispatch({ type: "LOGIN", payload: data.data });
 
       // Redirect to home page
       navigate("/");
@@ -62,23 +63,8 @@ function Login() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100 flex flex-col items-center p-6">
-      {/* Top bar */}
-      <div className="w-full flex justify-end max-w-2xl">
-        <button
-          onClick={() => navigate("/")}
-          className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-lg shadow transition-colors"
-        >
-          <Home size={18} /> Home
-        </button>
-      </div>
-
       {/* Login card */}
-      <motion.div
-        initial={{ opacity: 0, y: 40 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="w-full max-w-md mt-10 p-8 bg-white rounded-2xl shadow-xl"
-      >
+      <div className="w-full max-w-md mt-10 p-8 bg-white rounded-2xl shadow-xl">
         <h2 className="text-3xl font-bold text-center mb-8 text-gray-800">
           Login
         </h2>
@@ -129,16 +115,15 @@ function Login() {
           </div>
 
           {/* Submit */}
-          <motion.button
-            whileTap={{ scale: 0.95 }}
+          <button
             type="submit"
             disabled={loading}
             className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 rounded-xl shadow-lg transition-all"
           >
             {loading ? "Logging In..." : "Login"}
-          </motion.button>
+          </button>
         </form>
-      </motion.div>
+      </div>
     </div>
   );
 }

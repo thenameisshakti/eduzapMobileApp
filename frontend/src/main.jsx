@@ -1,10 +1,15 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import React from "react";
+import ReactDOM from "react-dom/client";
+import Appp from "./Appp.jsx";
+import { AuthContextProvider } from "./context/AuthContext.jsx";
 import './index.css'
-import Appp from './Appp.jsx'
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <Appp />
-  </StrictMode>,
-)
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <React.StrictMode>
+    <AuthContextProvider>
+
+      <Appp />
+    </AuthContextProvider>
+ 
+  </React.StrictMode>
+);

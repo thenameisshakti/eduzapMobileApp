@@ -4,7 +4,6 @@ const User = require("../models/user.js");
 const ApiError = require("../utils/ApiError.js");
 const ApiResponse = require("../utils/ApiResponse.js");
 const asyncHandler = require('../utils/AsyncHandler.js')
-const uploadOnCloudinary = require("../utils/cloudinary.js");
 const generateTokens = require("../utils/generateTokens.js");
 
 
@@ -64,14 +63,44 @@ const login = asyncHandler(async (req,res) => {
       .status(200)
       .cookie("accessToken", accessToken, options)
       .cookie("refreshToken",refreshToken, options)
-      .json(new ApiResponse(200,loggedInUser,"logged in SuccessFully"))
+      .json(new ApiResponse(200,[loggedInUser , accessToken, refreshToken],"logged in SuccessFully"))
     
 
 
 })
 
+const logout = asyncHandler(async(req,res) => {
+  // console.log(req.user)
+    
+   const user = await User.findByIdAndUpdate(
+    req.user._id,
+    {
+        $unset: {refreshToken: ""}
+    },
+    {
+        new: true
+    }
+   )
+
+   const options ={
+    httpOnly: true,
+    secure : true
+   }
+
+   return res
+   .status(200)
+   .clearCookie("accessToken", options)
+   .clearCookie("refreshToken",options)
+   .json(new ApiResponse(200,{},"user logout successfully"))
+
+    
+
+})
+
+
 
 module.exports = {
   createUser,
-  login
+  login,
+  logout
 };

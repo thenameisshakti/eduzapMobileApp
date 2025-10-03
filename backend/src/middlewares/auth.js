@@ -1,9 +1,9 @@
 const jwt = require("jsonwebtoken");
-const User = require("../models/user.models");
-const { ApiError } = require("../utils/ApiError");
-const { asyncHandler } = require("../utils/AsyncHandler");
+const User = require("../models/user.js");
+const  ApiError  = require("../utils/ApiError.js");
+const  asyncHandler  = require("../utils/AsyncHandler.js");
 
-const verifyjwt = asyncHandler(async (req, _, next) => {
+const verifyjwt = asyncHandler (async (req, _, next) => {
   try {
   
     const token =
@@ -13,27 +13,25 @@ const verifyjwt = asyncHandler(async (req, _, next) => {
     if (!token) {
       throw new ApiError(401, "Unauthorized request");
     }
-
+   
    
     const decodeToken = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
-    console.log("decoded token:", decodeToken);
+    // console.log("decoded token:", decodeToken);
 
    
-    const user = await User.findById(decodeToken?._id).select(
-      "-password -refreshToken"
-    );
+    const user = await User.findById(decodeToken?.id)
 
     if (!user) {
       throw new ApiError(401, "Invalid access token");
     }
 
- 
+    
     req.user = user;
-    console.log("Auth middleware check passed ✅");
+    // console.log("Auth middleware check passed ✅");
 
     next();
   } catch (error) {
-    console.log("Auth middleware error:", error);
+    // console.log("Auth middleware error:", error);
     throw new ApiError(401, "Error in auth middleware");
   }
 });

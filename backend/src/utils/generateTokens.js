@@ -13,7 +13,7 @@ const generateTokens = async(userId) => {
 
         await user.save({validateBeforeSave: false })
 
-        if(user.refreshToken) { console.log("refresh token added")}
+        // if(user.refreshToken) { console.log("refresh token added")}
         
         return {accessToken,refreshToken}
  

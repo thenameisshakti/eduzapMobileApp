@@ -1,12 +1,15 @@
 import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { useContext } from "react";
+import { AuthContext } from "../context/AuthContext";
 
 export default function Signup() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-    const navigate = useNavigate()
+  const { dispatch } = useContext(AuthContext);
+  const navigate = useNavigate();
   const handleSignup = async (e) => {
     e.preventDefault();
 
@@ -18,21 +21,27 @@ export default function Signup() {
     setLoading(true);
 
     try {
-      const response = await axios.post(
-        "/api/v1/users/register",
-        { username, password }, 
-        { headers: { "Content-Type": "application/json" } }
-      );
-      console.log(response.data.data)
-      navigate("/" , {state: {user: response.data.data.username}})
-      alert("Signup successful ✅");
-     
+      const response = await axios.post("/api/v1/users/register", {
+        username,
+        password,
+      });
+      console.log(response.data.data);
+
+      const loginRes = await axios.post(
+      "/api/v1/users/login",
+      { username, password },
+      { withCredentials: true }
+    );
+
+      navigate("/", { state: { user: loginRes.data.data } });
+      dispatch({ type: "LOGIN", payload: loginRes.data.data });
+      alert("Signup and login successful ✅");
 
       // Reset form
       setUsername("");
       setPassword("");
     } catch (error) {
-      console.log(error) 
+      console.log(error);
     } finally {
       setLoading(false);
     }

@@ -1,9 +1,11 @@
 const mongoose = require("mongoose")
+const getEnv = require("../config")
 
 const connectDB = async() => {
     const DB_Name = "Edu_Request"
+    const mongodbUri = getEnv("MONGODB_URI")
         try {
-            const connecitonInstance = await mongoose.connect(`${process.env.MONGODB_URI}/${DB_Name}`)
+            const connecitonInstance = await mongoose.connect(`${mongodbUri}/${DB_Name}`)
             console.log("connnection Instance has been created", connecitonInstance.connection.host)
         } catch(error) {
             console.log("error in creating the instance ", error )

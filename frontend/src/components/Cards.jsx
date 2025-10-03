@@ -1,13 +1,12 @@
 import axios from "axios";
 import React, { useEffect, useState } from "react";
 import socket from "../Socket.jsx";
-import { motion, AnimatePresence } from "framer-motion";
-import { Trash2, XCircle } from "lucide-react";
 
 function Cards() {
   const [data, setData] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
+  
 
   const fetchData = async () => {
     try {
@@ -23,43 +22,33 @@ function Cards() {
   useEffect(() => {
     fetchData();
 
+    // ✅ Real-time updates from socket
     socket.on("cardAdded", (newCard) => {
-<<<<<<< HEAD
-      console.log("Socket says card added:", newCard);
       setData((prev) => {
         const exists = prev.some((item) => item._id === newCard._id);
-        if (exists) return prev; // don’t add duplicates
-        return [...prev, newCard];
+        if (exists) return prev; // avoid duplicates
+        return [newCard, ...prev];
       });
     });
-
-    socket.on("cardDeleted", (deleted) => {
-      console.log("Soket says card is deleted", deleted);
-      setData((prev) => prev.filter((item) => item._id !== deleted));
-    });
-=======
-    console.log("Socket says card added:", newCard);
-    setData((prev) => [newCard, ...prev]); 
-  });
 
     socket.on("cardDeleted", (deletedId) => {
       setData((prev) => prev.filter((item) => item._id !== deletedId));
     });
 
     return () => {
+      socket.off("cardAdded");
       socket.off("cardDeleted");
     };
->>>>>>> 5b43ff8e1f3546aa054cdbb8884a6136d0f944be
   }, []);
 
   const handleDelete = async () => {
     try {
       await axios.delete(`/api/v1/response/${selectedId}`);
-      fetchData();
+      setData((prev) => prev.filter((item) => item._id !== selectedId));
       setShowModal(false);
       setSelectedId(null);
     } catch (err) {
-      console.log("err while deleting the response", err);
+      console.log("Error while deleting the response", err);
     }
   };
 
@@ -71,97 +60,89 @@ function Cards() {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          <AnimatePresence>
-            {data.map((item) => (
-              <motion.div
-                key={item._id}
-                layout
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.3 }}
-                className="rounded-2xl shadow-lg overflow-hidden bg-white/80 backdrop-blur-md border border-gray-200 hover:shadow-2xl transition"
-              >
-                {/* Image */}
-                <div className="h-64 w-full overflow-hidden">
-                  <img
-                    src={item.image || "https://via.placeholder.com/400x300"}
-                    alt={item.title}
-                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
-                  />
+          {data.map((item) => (
+            <div
+              key={item._id}
+              className="rounded-2xl shadow-lg overflow-hidden bg-white/80 backdrop-blur-md border border-gray-200 hover:shadow-2xl transition"
+            >
+              {/* Image */}
+              <div className="h-64 w-full overflow-hidden">
+                <img
+                  src={item.image || "https://via.placeholder.com/400x300"}
+                  alt={item.title}
+                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+
+              {/* Content */}
+              <div className="p-4 flex justify-between items-start">
+                <div>
+                  <h2 className="text-xl font-bold text-gray-800">
+                    {item.title}
+                  </h2>
+                  <p className="text-sm text-gray-600 mt-1">@{item.name}</p>
                 </div>
 
-                {/* Content */}
-                <div className="p-4 flex justify-between items-start">
-                  <div>
-                    <h2 className="text-xl font-bold text-gray-800">
-                      {item.title}
-                    </h2>
-                    <p className="text-sm text-gray-600 mt-1">@{item.name}</p>
-                  </div>
-
-                  {/* Delete Button */}
-                  <motion.button
-                    whileHover={{ scale: 1.1 }}
-                    whileTap={{ scale: 0.9 }}
-                    onClick={() => {
-                      setSelectedId(item._id);
-                      setShowModal(true);
-                    }}
-                    className="p-2 bg-red-600 hover:bg-red-700 text-white rounded-full shadow-md transition"
+                {/* Delete Button with Trash Icon */}
+                <button
+                  onClick={() => {
+                    setSelectedId(item._id);
+                    setShowModal(true);
+                  }}
+                  className="p-2 bg-red-600 hover:bg-red-700 text-white rounded-full shadow-md transition"
+                >
+                  {/* Trash SVG Icon */}
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="w-5 h-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2}
                   >
-                    <Trash2 size={18} />
-                  </motion.button>
-                </div>
-              </motion.div>
-            ))}
-          </AnimatePresence>
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7h6m2 0H7m4-4h2a1 1 0 011 1v2H8V4a1 1 0 011-1z"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
       )}
 
       {/* Confirmation Modal */}
-      <AnimatePresence>
-        {showModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50"
-          >
-            <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.8, opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="bg-white rounded-2xl shadow-2xl p-8 max-w-sm w-full text-center"
-            >
-              <XCircle className="mx-auto text-red-500" size={60} />
-              <h3 className="text-2xl font-bold text-gray-800 mt-4">
-                Delete Confirmation
-              </h3>
-              <p className="text-gray-600 mt-2">
-                Are you sure you want to delete this card? This action cannot be
-                undone.
-              </p>
+      {showModal && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
+          <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-sm w-full text-center">
+            <div className="text-red-500 text-5xl">⚠️</div>
+            <h3 className="text-2xl font-bold text-gray-800 mt-4">
+              Delete Confirmation
+            </h3>
+            <p className="text-gray-600 mt-2">
+              Are you sure you want to delete this card? This action cannot be
+              undone.
+            </p>
 
-              <div className="mt-6 flex justify-center gap-4">
-                <button
-                  onClick={() => setShowModal(false)}
-                  className="px-6 py-2 bg-gray-300 hover:bg-gray-400 rounded-lg font-semibold transition"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleDelete}
-                  className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold transition"
-                >
-                  Delete
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            <div className="mt-6 flex justify-center gap-4">
+              <button
+                onClick={() => setShowModal(false)}
+                className="px-6 py-2 bg-gray-300 hover:bg-gray-400 rounded-lg font-semibold transition"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDelete}
+                className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold transition"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

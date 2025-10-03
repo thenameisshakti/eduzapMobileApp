@@ -1,17 +1,26 @@
-import { useState } from 'react';
-import { Image } from 'expo-image';
-import * as ImagePicker from 'expo-image-picker';  // 🆕 import image picker
-import { Platform, StyleSheet, TextInput, Button, Alert, View, TouchableOpacity, Text } from 'react-native'; // 🆕 added TouchableOpacity & Text
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
+import { useState } from "react";
+import { Image } from "expo-image";
+import * as ImagePicker from "expo-image-picker"; // 🆕 import image picker
+import {
+  Platform,
+  StyleSheet,
+  TextInput,
+  Button,
+  Alert,
+  View,
+  TouchableOpacity,
+  Text,
+} from "react-native"; // 🆕 added TouchableOpacity & Text
+import { HelloWave } from "@/components/hello-wave";
+import ParallaxScrollView from "@/components/parallax-scroll-view";
+import { ThemedText } from "@/components/themed-text";
+import { ThemedView } from "@/components/themed-view";
 
 export default function HomeScreen() {
-  const [name, setName] = useState('');
-  const [title, setTitle] = useState('');
-  const [phone, setPhone] = useState('');
-  const [image, setImage] = useState(null);  // 🆕 state for selected image
+  const [name, setName] = useState("");
+  const [title, setTitle] = useState("");
+  const [phone, setPhone] = useState("");
+  const [image, setImage] = useState(null); // 🆕 state for selected image
 
   // 🆕 pick image from camera or gallery
   const pickImage = async (fromCamera = false) => {
@@ -20,7 +29,10 @@ export default function HomeScreen() {
       : await ImagePicker.requestMediaLibraryPermissionsAsync();
 
     if (!permissionResult.granted) {
-      Alert.alert('Permission required', 'Please grant camera/gallery permission');
+      Alert.alert(
+        "Permission required",
+        "Please grant camera/gallery permission"
+      );
       return;
     }
 
@@ -42,60 +54,62 @@ export default function HomeScreen() {
   };
 
   const handleSubmit = async () => {
-    if (!name || !title || !phone || !image) {  // 🆕 also check image
-      Alert.alert('Error', 'Please fill all fields and select an image');
+    if (!name || !title || !phone || !image) {
+      // 🆕 also check image
+      Alert.alert("Error", "Please fill all fields and select an image");
       return;
     }
 
     console.log("submitted", name, title, phone, image);
     try {
       const formData = new FormData();
-      formData.append('name', name);
-      formData.append('phone', phone);
-      formData.append('title', title);
-      
+      formData.append("name", name);
+      formData.append("phone", phone);
+      formData.append("title", title);
+
       // 🆕 append image to FormData
-      formData.append('image', {
+      formData.append("image", {
         uri: image,
-        name: 'upload.jpg',
-        type: 'image/jpeg',
+        name: "upload.jpg",
+        type: "image/jpeg", // or "image/png" if it’s PNG
       });
 
-      const response = await fetch('http://10.102.107.156:8000/api/v1/response/create', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'multipart/form-data', // 🆕 set proper header
-        },
-        body: formData,
-      });
+      const response = await fetch(
+        "http://10.102.107.156:8000/api/v1/response/create",
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
 
       if (response.ok) {
         const data = await response.json();
-        Alert.alert('Success', 'Data submitted successfully!');
-        console.log('API Response:', data);
-        setName('');
-        setTitle('');
-        setPhone('');
+        Alert.alert("Success", "Data submitted successfully!");
+        console.log("API Response:", data);
+        setName("");
+        setTitle("");
+        setPhone("");
         setImage(null); // 🆕 reset image
       } else {
         const errorText = await response.text();
-        Alert.alert('Error', `Failed: ${errorText}`);
+        Alert.alert("Error", `Failed: ${errorText}`);
       }
     } catch (error) {
       console.error(error);
-      Alert.alert('Error', 'Something went wrong');
+      Alert.alert("Error", "Something went wrong");
     }
   };
 
   return (
     <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
+      headerBackgroundColor={{ light: "#A1CEDC", dark: "#1D3D47" }}
       headerImage={
         <Image
-          source={require('@/assets/images/partial-react-logo.png')}
+          source={require("@/assets/images/partial-react-logo.png")}
           style={styles.reactLogo}
         />
-      }>
+      }
+    >
       <ThemedView style={styles.titleContainer}>
         <ThemedText type="title">Welcome!</ThemedText>
         <HelloWave />
@@ -125,10 +139,16 @@ export default function HomeScreen() {
 
         {/* 🆕 Image Picker Buttons */}
         <View style={styles.imagePickerContainer}>
-          <TouchableOpacity style={styles.imageButton} onPress={() => pickImage(false)}>
+          <TouchableOpacity
+            style={styles.imageButton}
+            onPress={() => pickImage(false)}
+          >
             <Text style={styles.imageButtonText}>Pick from Gallery</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.imageButton} onPress={() => pickImage(true)}>
+          <TouchableOpacity
+            style={styles.imageButton}
+            onPress={() => pickImage(true)}
+          >
             <Text style={styles.imageButtonText}>Take a Photo</Text>
           </TouchableOpacity>
         </View>
@@ -150,8 +170,8 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 8,
     marginBottom: 20,
   },
@@ -160,14 +180,14 @@ const styles = StyleSheet.create({
     width: 290,
     bottom: 0,
     left: 0,
-    position: 'absolute',
+    position: "absolute",
   },
   formContainer: {
     marginTop: 20,
     padding: 16,
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
     borderRadius: 12,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOpacity: 0.1,
     shadowOffset: { width: 0, height: 2 },
     shadowRadius: 6,
@@ -176,32 +196,32 @@ const styles = StyleSheet.create({
   },
   input: {
     height: 45,
-    borderColor: '#ccc',
+    borderColor: "#ccc",
     borderWidth: 1,
     borderRadius: 8,
     paddingHorizontal: 10,
-    backgroundColor: '#f9f9f9',
+    backgroundColor: "#f9f9f9",
   },
   // 🆕 styles for image picker
   imagePickerContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    justifyContent: "space-between",
     gap: 10,
     marginTop: 10,
   },
   imageButton: {
     flex: 1,
-    backgroundColor: '#4a90e2',
+    backgroundColor: "#4a90e2",
     padding: 10,
     borderRadius: 8,
-    alignItems: 'center',
+    alignItems: "center",
   },
   imageButtonText: {
-    color: '#fff',
-    fontWeight: '600',
+    color: "#fff",
+    fontWeight: "600",
   },
   previewImage: {
-    width: '100%',
+    width: "100%",
     height: 200,
     borderRadius: 12,
     marginTop: 10,

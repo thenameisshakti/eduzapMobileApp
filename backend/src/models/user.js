@@ -1,5 +1,5 @@
 const mongoose = require("mongoose")
-const getEnv = require("../config")
+const getEnv = require("../config.js")
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
 

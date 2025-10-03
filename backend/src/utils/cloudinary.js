@@ -13,13 +13,13 @@ const uploadOnCloudinary = async(loclaFilePath)=> {
         const response = await cloudinary.uploader.upload(loclaFilePath,{
             resource_type: "auto"
         })
-        console.log(response) 
-        console.log(response.url)
-        console.log("file is uploaded on cloudinary")
+        // console.log(response) 
+        // console.log(response.url)
+        // console.log("file is uploaded on cloudinary")
         fs.unlinkSync(loclaFilePath)
         return response
     }catch(error) {
-        console.log("error while uploading the image in cloudinary")
+        // console.log("error while uploading the image in cloudinary")
         fs.unlinkSync(loclaFilePath)
         return null
     }
