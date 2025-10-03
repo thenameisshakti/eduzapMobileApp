@@ -1,0 +1,13 @@
+backend (to start ): npm run start
+backendOrder(to start) : npm run start
+myApp (to start) : npm start
+
+A full-stack mobile-first project built with **React Native (Expo)** for the frontend and **Node.js (Express + MongoDB)** for the backend.  
+The app allows users to:
+
+- 🔍 Search orders by **Order ID** (regex supported)  
+- 🏷️ Filter orders by **status** (`Fulfilled`, `Pickup Awaited`, `Delivered`)  
+- 📅 Filter orders by **date range**  
+- 📑 Export filtered results to **Excel**  
+- 🔐 User authentication (via Auth microservice)  
+
