@@ -41,14 +41,6 @@ orderProxyrouter.post("/", verifyjwt , asyncHandler (async (req, res) => {
   }
 }))
 
-// // forward GET single order
-// orderProxyrouter.get("/:id", async (req, res) => {
-//   try {
-//     const response = await axios.get(`http://localhost:6000/api/v1/orders/${req.params.id}`);
-//     res.json(response.data);
-//   } catch (error) {
-//     res.status(500).json({ success: false, message: "Order service not reachable" });
-//   }
-// });
+
 
 module.exports = orderProxyrouter
