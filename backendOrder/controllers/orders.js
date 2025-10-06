@@ -1,33 +1,5 @@
-const { default: mongoose } = require('mongoose');
-const Order = require('../models/orders.js')
-
-// const fetchAllOrder = async (req, res) => {
-//   try {
-//     // fetch all orders from DB
-//     const orders = await Order.find();
-
-//     if (!orders || orders.length === 0) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "No orders found",
-//       });
-//     }
-
-//     return res.status(200).json({
-//       success: true,
-//       count: orders.length,
-//       orders,
-//     });
-//   } catch (error) {
-//     console.error("Error fetching orders:", error.message);
-//     return res.status(500).json({
-//       success: false,
-//       message: "Internal Server Error",
-//       error: error.message,
-//     });
-//   }
-// };
-
+const { default: mongoose } = require("mongoose");
+const Order = require("../models/orders.js");
 
 const createOrder = async (req, res) => {
   try {
@@ -78,16 +50,14 @@ const createOrder = async (req, res) => {
   }
 };
 
-
-// ✅ GET /api/v1/orders
 const getOrders = async (req, res) => {
   try {
-    console.log("📩 Incoming Query:", req.query);
+    // console.log("📩 Incoming Query:", req.query);
 
     const { search, status, startDate, endDate } = req.query;
     const query = {};
 
- if (search) {
+    if (search) {
       const regex = new RegExp(search, "i");
 
       // If it's a valid ObjectId → exact match
@@ -121,9 +91,7 @@ const getOrders = async (req, res) => {
         ];
       }
     }
-    console.log('here')
-
-
+    console.log("here");
 
     // 📦 Filter by status
     if (status && status !== "All") query.status = status;
@@ -153,9 +121,7 @@ const getOrders = async (req, res) => {
   }
 };
 
-
 module.exports = {
-  // fetchAllOrder,
   createOrder,
-getOrders
+  getOrders,
 };
